@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0f24">
 <meta name="description" content="قفزة — لعبة جري وقفز بالعربي. العب من الموبايل من غير تحميل ومن غير تسجيل.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230b1030'/><circle cx='32' cy='35' r='18' fill='%233ddc97'/><circle cx='25' cy='31' r='5.5' fill='%23fff'/><circle cx='39' cy='31' r='5.5' fill='%23fff'/><circle cx='26' cy='32' r='2.6' fill='%23101528'/><circle cx='40' cy='32' r='2.6' fill='%23101528'/><path d='M24 42q8 7 16 0' stroke='%23101528' stroke-width='3' fill='none' stroke-linecap='round'/></svg>">
 <title>قفزة — لعبة</title>
 <style>
 :root{--gold:#ffc63d;--gold2:#ff9f1c;--txt:#f4f7ff;--dim:#a8b8dd}
@@ -401,7 +402,7 @@ var GRAV=0,JUMPV=0,JUMPV2=0;
 
 function resetGame(){
   G.state='play'; G.meters=0; G.coins=0; G.cam=0; G.t=0; G.shield=false; G.shake=0; G.dead=0;
-  G.obs=[]; G.cns=[]; G.pows=[]; G.parts=[]; G.floats=[]; G.shieldT=0; G.prevBest=save.best;
+  G.obs=[]; G.cns=[]; G.pows=[]; G.parts=[]; G.floats=[]; G.shieldT=0; G.prevBest=save.best; G.milestone=0;
   G.spawnIn=H*1.15;
   P.ph=Math.min(H*0.125,Math.max(H*0.10,52)); P.pw=P.ph*0.86;
   P.x=W*0.20; P.y=groundY-P.ph; P.vy=0; P.jumps=0; P.onGround=true; P.alive=true; P.sq=1;
@@ -455,6 +456,7 @@ function hitTest(a,b){ return a.x<b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a
 function die(){
   if(!P.alive) return;
   P.alive=false; G.state='dying'; G.dead=0; G.shake=1; SFX.hit();
+  try{ if(navigator.vibrate) navigator.vibrate(60); }catch(e){}
   burst(P.x+P.pw/2,P.y+P.ph/2,26,'#ff8fa3');
   save.coins+=G.coins;
   if(G.meters>save.best) save.best=Math.floor(G.meters);
@@ -474,6 +476,8 @@ function update(dt){
   else G.speed *= Math.pow(0.015,dt);
   if(G.state==='play'){
     G.meters += dt*(G.speed/H)*10;
+    var ms=Math.floor(G.meters/100);
+    if(ms>G.milestone){ G.milestone=ms; toast(ms*100+' متر! كمّل'); }
     G.cam += G.speed*dt;
     G.runPhase += dt*(G.speed/H)*8.5;
     P.vy += GRAV*dt; P.y += P.vy*dt;
@@ -499,6 +503,7 @@ function update(dt){
     for(i=G.pows.length-1;i>=0;i--){ p=G.pows[i];
       var ddx=p.x-pcx, ddy=p.y-pcy;
       if(ddx*ddx+ddy*ddy < Math.pow(p.r+P.pw*0.55,2)){ G.pows.splice(i,1); G.shield=true; SFX.power();
+        try{ if(navigator.vibrate) navigator.vibrate(25); }catch(e){}
         burst(p.x,p.y,16,'#7fe4ff'); floatText(p.x,p.y,'درع!','#7fe4ff'); } }
     G.shake*=Math.pow(0.02,dt);
   } else if(G.state==='dying'){
